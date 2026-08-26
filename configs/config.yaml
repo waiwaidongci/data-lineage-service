@@ -1,0 +1,6 @@
+http_addr: ":8213"
+read_timeout_seconds: 10
+write_timeout_seconds: 10
+queue_size: 64
+max_depth: 25
+log_level: INFO
