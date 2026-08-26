@@ -1,0 +1,1 @@
+DROP TABLE IF EXISTS graph_snapshots; DROP TABLE IF EXISTS import_batches; DROP TABLE IF EXISTS lineage_edges; DROP TABLE IF EXISTS jobs; DROP TABLE IF EXISTS fields; DROP TABLE IF EXISTS datasets; DROP TABLE IF EXISTS namespaces;
