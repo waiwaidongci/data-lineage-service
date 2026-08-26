@@ -22,7 +22,7 @@ func (s *Service) ApplyRetention(ctx context.Context, policy RetentionPolicy) (i
 	}
 	snapshots, err := s.repo.ListSnapshots(ctx)
 	if err != nil {
-		return 0, fmt.Errorf("list snapshots: %v", err)
+		return 0, fmt.Errorf("list snapshots: %w", err)
 	}
 	sort.Slice(snapshots, func(i, j int) bool { return snapshots[i].CreatedAt.Before(snapshots[j].CreatedAt) })
 	cutoff := s.clock.Now().Add(-policy.MaxAge)
@@ -38,7 +38,7 @@ func (s *Service) ApplyRetention(ctx context.Context, policy RetentionPolicy) (i
 			continue
 		}
 		if err := s.repo.DeleteSnapshot(ctx, snapshot.ID); err != nil {
-			return removed, fmt.Errorf("delete snapshot %s: %v", snapshot.ID, err)
+			return removed, fmt.Errorf("delete snapshot %s: %w", snapshot.ID, err)
 		}
 		removed++
 	}

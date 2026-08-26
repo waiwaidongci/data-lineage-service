@@ -122,10 +122,10 @@ func (e Edge) Validate() error {
 		return fmt.Errorf("%w: edge node type is invalid", ErrInvalidInput)
 	}
 	if e.FromID == e.ToID {
-		return fmt.Errorf("%v: self edge %s", ErrConflict, e.ID)
+		return fmt.Errorf("%w: self edge %s", ErrConflict, e.ID)
 	}
 	if e.Confidence < 0 || e.Confidence > 1 {
-		return fmt.Errorf("%v: edge confidence must be between 0 and 1", ErrInvalidInput)
+		return fmt.Errorf("%w: edge confidence must be between 0 and 1", ErrInvalidInput)
 	}
 	return nil
 }
@@ -175,10 +175,10 @@ func (r ImportEdge) Validate() error {
 		return fmt.Errorf("%w: unsupported node type", ErrInvalidInput)
 	}
 	if r.FromID == r.ToID {
-		return fmt.Errorf("%v: self edge %s", ErrConflict, r.FromID)
+		return fmt.Errorf("%w: self edge %s", ErrConflict, r.FromID)
 	}
 	if r.Confidence < 0 || r.Confidence > 1 {
-		return fmt.Errorf("%v: confidence must be between 0 and 1", ErrInvalidInput)
+		return fmt.Errorf("%w: confidence must be between 0 and 1", ErrInvalidInput)
 	}
 	return nil
 }
