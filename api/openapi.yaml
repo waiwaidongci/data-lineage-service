@@ -1,0 +1,76 @@
+openapi: 3.0.3
+info:
+  title: Data Lineage and Impact Analysis API
+  version: 1.0.0
+  description: Versioned dataset, field and job lineage graph service.
+servers:
+  - url: http://localhost:8213
+paths:
+  /healthz:
+    get: {responses: {"200": {description: healthy}}}
+  /readyz:
+    get: {responses: {"200": {description: ready}}}
+  /metrics:
+    get: {responses: {"200": {description: prometheus metrics}}}
+  /v1/namespaces:
+    get: {responses: {"200": {description: list namespaces}}}
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/NamespaceInput'}}}}
+      responses: {"201": {description: created}}
+  /v1/datasets:
+    get: {parameters: [{in: query, name: namespace_id, schema: {type: string}}], responses: {"200": {description: list datasets}}}
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/DatasetInput'}}}}
+      responses: {"201": {description: created}}
+  /v1/fields:
+    get: {parameters: [{in: query, name: dataset_id, schema: {type: string}}], responses: {"200": {description: list fields}}}
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/FieldInput'}}}}
+      responses: {"201": {description: created}}
+  /v1/jobs:
+    get: {responses: {"200": {description: list jobs}}}
+    post:
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/JobInput'}}}}
+      responses: {"201": {description: created}}
+  /v1/lineage/batches:
+    post:
+      parameters: [{in: header, name: Idempotency-Key, required: true, schema: {type: string}}]
+      requestBody: {required: true, content: {application/json: {schema: {$ref: '#/components/schemas/ImportRequest'}}}}
+      responses: {"202": {description: queued}, "200": {description: idempotent replay}}
+  /v1/lineage/batches/{id}:
+    get: {parameters: [{in: path, name: id, required: true, schema: {type: string}}], responses: {"200": {description: batch status}}}
+  /v1/lineage/impact:
+    get:
+      parameters:
+        - {in: query, name: root_id, required: true, schema: {type: string}}
+        - {in: query, name: direction, schema: {type: string, enum: [upstream, downstream], default: downstream}}
+        - {in: query, name: depth, schema: {type: integer, default: 5}}
+        - {in: query, name: page, schema: {type: integer, default: 1}}
+        - {in: query, name: page_size, schema: {type: integer, default: 100}}
+      responses: {"200": {description: impact graph}}
+  /v1/lineage/orphans: {get: {responses: {"200": {description: orphan nodes}}}}
+  /v1/lineage/cycles: {get: {responses: {"200": {description: strongly connected lineage cycles}}}}
+  /v1/lineage/topology: {get: {responses: {"200": {description: topological layers and cyclic nodes}}}}
+  /v1/lineage/components: {get: {responses: {"200": {description: connected graph components}}}}
+  /v1/lineage/summary: {get: {responses: {"200": {description: graph quality summary}}}}
+  /v1/lineage/edges: {get: {responses: {"200": {description: graph edges}}}}
+  /v1/lineage/edges/filter:
+    get:
+      parameters:
+        - {in: query, name: source, schema: {type: string}}
+        - {in: query, name: version, schema: {type: string}}
+        - {in: query, name: from_id, schema: {type: string}}
+        - {in: query, name: to_id, schema: {type: string}}
+        - {in: query, name: offset, schema: {type: integer}}
+        - {in: query, name: limit, schema: {type: integer}}
+      responses: {"200": {description: filtered edge page}}
+  /v1/lineage/snapshots:
+    get: {responses: {"200": {description: snapshots}}}
+    post: {requestBody: {required: true, content: {application/json: {schema: {type: object, required: [name], properties: {name: {type: string}}}}}}, responses: {"201": {description: created}}}
+components:
+  schemas:
+    NamespaceInput: {type: object, required: [name], properties: {name: {type: string}, description: {type: string}}}
+    DatasetInput: {type: object, required: [namespace_id, name], properties: {namespace_id: {type: string}, name: {type: string}, description: {type: string}}}
+    FieldInput: {type: object, required: [dataset_id, name], properties: {dataset_id: {type: string}, name: {type: string}, data_type: {type: string}, ordinal: {type: integer}}}
+    JobInput: {type: object, required: [name], properties: {name: {type: string}, owner: {type: string}, description: {type: string}}}
+    ImportRequest: {type: object, required: [edges], properties: {source: {type: string}, edges: {type: array, items: {type: object, required: [from_id, from_type, to_id, to_type], properties: {from_id: {type: string}, from_type: {type: string}, to_id: {type: string}, to_type: {type: string}, source: {type: string}, version: {type: string}, confidence: {type: number}}}}}}
