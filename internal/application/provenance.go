@@ -99,7 +99,11 @@ func enumeratePaths(g *domain.Graph, edges []domain.Edge, root domain.PathNode, 
 		if len(paths) >= limit {
 			return
 		}
-		nodes := chain
+		// Snapshot the current chain so every emitted path owns an independent
+		// backing array. Without this, paths appended during recursion would
+		// share the same backing array and mutate each other.
+		nodes := make([]domain.PathNode, len(chain))
+		copy(nodes, chain)
 		paths = append(paths, domain.LineagePath{RootID: root.ID, Direction: direction, Nodes: nodes, Hops: len(nodes) - 1, Confidence: confidence})
 		if len(nodes)-1 >= depth {
 			return
@@ -122,7 +126,7 @@ func enumeratePaths(g *domain.Graph, edges []domain.Edge, root domain.PathNode, 
 			if edge.Confidence > 0 {
 				nextConfidence *= edge.Confidence
 			}
-			dfs(domain.PathNode{ID: next.ID, Type: next.Type, Name: next.Name}, append(nodes, domain.PathNode{ID: next.ID, Type: next.Type, Name: next.Name}), nextSeen, nextConfidence)
+			dfs(domain.PathNode{ID: next.ID, Type: next.Type, Name: next.Name}, append(chain, domain.PathNode{ID: next.ID, Type: next.Type, Name: next.Name}), nextSeen, nextConfidence)
 		}
 	}
 	chain := make([]domain.PathNode, 1, depth+1)
@@ -132,5 +136,9 @@ func enumeratePaths(g *domain.Graph, edges []domain.Edge, root domain.PathNode, 
 }
 
 func cloneSeen(seen map[string]bool) map[string]bool {
-	return seen
+	out := make(map[string]bool, len(seen))
+	for k, v := range seen {
+		out[k] = v
+	}
+	return out
 }

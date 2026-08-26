@@ -53,10 +53,13 @@ func (p LineagePath) Validate() error {
 // DetachedNodes returns an independent copy of the path nodes so callers can
 // mutate the result without changing this path.
 func (p LineagePath) DetachedNodes() []PathNode {
-	return p.Nodes
+	out := make([]PathNode, len(p.Nodes))
+	copy(out, p.Nodes)
+	return out
 }
 
 // Clone returns a deep copy of the path.
 func (p LineagePath) Clone() LineagePath {
+	p.Nodes = p.DetachedNodes()
 	return p
 }
