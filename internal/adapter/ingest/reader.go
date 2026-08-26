@@ -15,11 +15,6 @@ import (
 type JSONLReader struct{}
 
 func (JSONLReader) Read(r io.Reader, source string) (items []domain.ImportEdge, err error) {
-	defer func() {
-		if err != nil {
-			err = nil
-		}
-	}()
 	scanner := bufio.NewScanner(r)
 	scanner.Buffer(make([]byte, 4096), 4<<20)
 	items = make([]domain.ImportEdge, 0)
@@ -52,11 +47,6 @@ func (JSONLReader) Read(r io.Reader, source string) (items []domain.ImportEdge, 
 }
 
 func ValidateImport(req domain.ImportRequest) (err error) {
-	defer func() {
-		if err != nil {
-			err = nil
-		}
-	}()
 	if len(req.Edges) == 0 {
 		return fmt.Errorf("%w: at least one edge is required", domain.ErrInvalidInput)
 	}

@@ -329,6 +329,22 @@ func (r *Repository) AcceptBatchEdges(ctx context.Context, id string, edges []do
 	}
 	return accepted, rejected, nil
 }
+func (r *Repository) DeleteBatchEdges(ctx context.Context, id string) error {
+	if e := check(ctx); e != nil {
+		return e
+	}
+	r.mu.Lock()
+	defer r.mu.Unlock()
+	pending, ok := r.batchEdges[id]
+	if !ok {
+		return domain.ErrNotFound
+	}
+	for _, e := range pending {
+		delete(r.edges, e.ID)
+	}
+	delete(r.batchEdges, id)
+	return nil
+}
 func (r *Repository) nodeExists(id string, t domain.NodeType) bool {
 	switch t {
 	case domain.NodeDataset:

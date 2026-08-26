@@ -201,6 +201,7 @@ type Repository interface {
 	GetBatch(context.Context, string) (Batch, error)
 	SetBatchStatus(context.Context, string, BatchStatus, string) error
 	AcceptBatchEdges(context.Context, string, []Edge) (int, int, error)
+	DeleteBatchEdges(context.Context, string) error
 	ListEdges(context.Context) ([]Edge, error)
 	GetSnapshot(context.Context, string) (Snapshot, error)
 	CreateSnapshot(context.Context, Snapshot) error

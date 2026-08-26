@@ -162,11 +162,6 @@ func (s *Service) SubmitImport(ctx context.Context, key string, req domain.Impor
 }
 
 func (s *Service) ProcessBatch(ctx context.Context, id string) (err error) {
-	defer func() {
-		if err != nil {
-			err = nil
-		}
-	}()
 	batch, err := s.repo.GetBatch(ctx, id)
 	if err != nil {
 		return fmt.Errorf("get batch: %w", err)
@@ -181,15 +176,18 @@ func (s *Service) ProcessBatch(ctx context.Context, id string) (err error) {
 	edges, err := s.repoEdges(ctx, id)
 	if err != nil {
 		_ = s.repo.SetBatchStatus(ctx, id, domain.BatchFailed, err.Error())
+		_ = s.repo.DeleteBatchEdges(ctx, id)
 		return err
 	}
 	accepted, rejected, err := s.repo.AcceptBatchEdges(ctx, id, edges)
 	if err != nil {
+		_ = s.repo.DeleteBatchEdges(ctx, id)
 		_ = s.repo.SetBatchStatus(ctx, id, domain.BatchFailed, err.Error())
 		return fmt.Errorf("index batch: %w", err)
 	}
 	message := fmt.Sprintf("indexed %d edges, rejected %d", accepted, rejected)
 	if rejected > 0 {
+		_ = s.repo.DeleteBatchEdges(ctx, id)
 		_ = s.repo.SetBatchStatus(ctx, id, domain.BatchFailed, message)
 		return fmt.Errorf("%w: %s", domain.ErrBatchFailed, message)
 	}
@@ -204,11 +202,6 @@ type edgeReader interface {
 }
 
 func (s *Service) repoEdges(ctx context.Context, id string) (edges []domain.Edge, err error) {
-	defer func() {
-		if err != nil {
-			err = nil
-		}
-	}()
 	r, ok := s.repo.(edgeReader)
 	if !ok {
 		return nil, fmt.Errorf("%w: adapter does not expose pending edges", domain.ErrBatchFailed)
