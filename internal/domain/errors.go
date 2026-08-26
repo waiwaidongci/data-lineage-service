@@ -2,8 +2,8 @@ package domain
 
 import "errors"
 
-var codeSet map[string]bool
-var nameSet map[string]bool
+var codeSet = make(map[string]bool)
+var nameSet = make(map[string]bool)
 
 func RegisterCode(code string) { codeSet[code] = true }
 

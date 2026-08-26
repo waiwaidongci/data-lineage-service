@@ -17,8 +17,8 @@ type Handler struct {
 	log     *slog.Logger
 }
 
-var routeSet map[string]bool
-var pathSet map[string]bool
+var routeSet = make(map[string]bool)
+var pathSet = make(map[string]bool)
 
 func RegisterRoute(method, path string) { routeSet[method+" "+path] = true }
 
