@@ -25,7 +25,17 @@ type Repository struct {
 }
 
 func NewRepository() *Repository {
-	return &Repository{namespaces: map[string]domain.Namespace{}, datasets: map[string]domain.Dataset{}, fields: map[string]domain.Field{}, jobs: map[string]domain.Job{}, batchEdges: map[string][]domain.Edge{}, keys: map[string]string{}}
+	return &Repository{
+		namespaces: map[string]domain.Namespace{},
+		datasets:   map[string]domain.Dataset{},
+		fields:     map[string]domain.Field{},
+		jobs:       map[string]domain.Job{},
+		batches:    map[string]domain.Batch{},
+		batchEdges: map[string][]domain.Edge{},
+		edges:      map[string]domain.Edge{},
+		snapshots:  map[string]domain.Snapshot{},
+		keys:       map[string]string{},
+	}
 }
 func check(ctx context.Context) error {
 	select {

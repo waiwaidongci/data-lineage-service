@@ -17,7 +17,7 @@ func (i *Index) Rebuild(ctx context.Context) (map[string]int, error) {
 	if err != nil {
 		return nil, err
 	}
-	var counts map[string]int
+	counts := make(map[string]int)
 	for _, edge := range edges {
 		if err := edge.Validate(); err != nil {
 			return nil, err
