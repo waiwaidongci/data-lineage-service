@@ -1,0 +1,7 @@
+{
+  "project_intro": "基于 Go 实现的数据血缘与影响范围分析服务项目，一款后端服务，完成血缘边导入、影响范围分析与图结构质检。",
+  "mode": "service",
+  "start": "go run ./cmd/lineage-api -config configs/config.yaml",
+  "ready_url": "http://127.0.0.1:8213/healthz",
+  "startup_timeout": 15
+}
