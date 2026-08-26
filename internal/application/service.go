@@ -29,11 +29,11 @@ func (s *Service) BuildGraph(ctx context.Context) (*domain.Graph, error) {
 	}
 	namespaces, datasets, fields, jobs, edges, err := reader.GraphObjects(ctx)
 	if err != nil {
-		return nil, fmt.Errorf("load graph objects: %w", err)
+		return nil, fmt.Errorf("%w: load graph objects: %w", domain.ErrInvalidState, err)
 	}
 	graph, err := domain.NewGraph(namespaces, datasets, fields, jobs, edges)
 	if err != nil {
-		return nil, fmt.Errorf("build graph: %w", err)
+		return nil, fmt.Errorf("%w: build graph: %w", domain.ErrInvalidState, err)
 	}
 	return graph, nil
 }

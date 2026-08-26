@@ -29,7 +29,7 @@ func (s *Service) FilterEdges(ctx context.Context, filter EdgeFilter) ([]domain.
 	}
 	edges, err := s.repo.ListEdges(ctx)
 	if err != nil {
-		return nil, false, fmt.Errorf("filter edges: %v", err)
+		return nil, false, fmt.Errorf("filter edges: %w", err)
 	}
 	filtered := make([]domain.Edge, 0, len(edges))
 	for _, edge := range edges {
@@ -60,7 +60,7 @@ func (s *Service) FilterEdges(ctx context.Context, filter EdgeFilter) ([]domain.
 func (s *Service) ValidateSnapshot(ctx context.Context, snapshotID string) (bool, []string, error) {
 	snapshot, err := s.repo.GetSnapshot(ctx, snapshotID)
 	if err != nil {
-		return false, nil, fmt.Errorf("load snapshot: %v", err)
+		return false, nil, fmt.Errorf("load snapshot: %w", err)
 	}
 	g, err := s.BuildGraph(ctx)
 	if err != nil {

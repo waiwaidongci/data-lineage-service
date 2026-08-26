@@ -77,10 +77,10 @@ func NewGraph(namespaces []Namespace, datasets []Dataset, fields []Field, jobs [
 		from, fromOK := g.nodes[e.FromID]
 		to, toOK := g.nodes[e.ToID]
 		if !fromOK || !toOK {
-			return nil, fmt.Errorf("%v: edge %s references unknown node", ErrConflict, e.ID)
+			return nil, fmt.Errorf("%w: edge %s references unknown node", ErrConflict, e.ID)
 		}
 		if from.Type != e.FromType || to.Type != e.ToType {
-			return nil, fmt.Errorf("%v: edge %s node type mismatch", ErrConflict, e.ID)
+			return nil, fmt.Errorf("%w: edge %s node type mismatch", ErrConflict, e.ID)
 		}
 		g.out[e.FromID] = append(g.out[e.FromID], e)
 		g.in[e.ToID] = append(g.in[e.ToID], e)
@@ -136,10 +136,10 @@ func (g *Graph) Orphans() []NodeView {
 
 func (g *Graph) Traverse(options ImpactOptions) (TraversalResult, error) {
 	if _, ok := g.nodes[options.RootID]; !ok {
-		return TraversalResult{}, fmt.Errorf("%v: root node %s", ErrNotFound, options.RootID)
+		return TraversalResult{}, fmt.Errorf("%w: root node %s", ErrNotFound, options.RootID)
 	}
 	if !options.Direction.Valid() {
-		return TraversalResult{}, fmt.Errorf("%v: invalid direction", ErrInvalidInput)
+		return TraversalResult{}, fmt.Errorf("%w: invalid direction", ErrInvalidInput)
 	}
 	if options.Depth < 1 || options.Depth > 25 {
 		return TraversalResult{}, fmt.Errorf("%w: depth must be 1..25", ErrDepthExceeded)

@@ -2,10 +2,7 @@ package httpadapter
 
 import (
 	"encoding/json"
-	"errors"
 	"net/http"
-
-	"github.com/example/data-lineage-service/internal/domain"
 )
 
 type envelope struct {
@@ -24,26 +21,20 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 }
 func writeError(w http.ResponseWriter, err error) {
 	status := http.StatusInternalServerError
-	code := "internal_error"
-	if errors.Is(err, domain.ErrInvalidInput) {
+	code := errorCategory(err)
+	switch code {
+	case "invalid_input":
 		status = http.StatusBadRequest
-		code = "invalid_input"
-	}
-	if errors.Is(err, domain.ErrNotFound) {
+	case "not_found":
 		status = http.StatusNotFound
-		code = "not_found"
-	}
-	if errors.Is(err, domain.ErrAlreadyExists) || errors.Is(err, domain.ErrConflict) || errors.Is(err, domain.ErrIdempotency) {
+	case "conflict":
 		status = http.StatusConflict
-		code = "conflict"
-	}
-	if errors.Is(err, domain.ErrDepthExceeded) {
+	case "depth_exceeded":
 		status = http.StatusBadRequest
-		code = "depth_exceeded"
-	}
-	if errors.Is(err, domain.ErrBatchFailed) {
+	case "batch_failed":
 		status = http.StatusUnprocessableEntity
-		code = "batch_failed"
+	case "invalid_state":
+		status = http.StatusUnprocessableEntity
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
