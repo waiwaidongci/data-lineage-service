@@ -12,11 +12,11 @@ import (
 func (s *Service) LineageQuality(ctx context.Context) (domain.QualityReport, error) {
 	g, err := s.BuildGraph(ctx)
 	if err != nil {
-		return domain.QualityReport{}, fmt.Errorf("build graph: %v", err)
+		return domain.QualityReport{}, fmt.Errorf("build graph: %w", err)
 	}
 	edges, err := s.repo.ListEdges(ctx)
 	if err != nil {
-		return domain.QualityReport{}, fmt.Errorf("list edges: %v", err)
+		return domain.QualityReport{}, fmt.Errorf("list edges: %w", err)
 	}
 	upstream := make(map[string]int)
 	downstream := make(map[string]int)

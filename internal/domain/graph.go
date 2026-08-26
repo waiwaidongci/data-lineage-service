@@ -77,10 +77,10 @@ func NewGraph(namespaces []Namespace, datasets []Dataset, fields []Field, jobs [
 		from, fromOK := g.nodes[e.FromID]
 		to, toOK := g.nodes[e.ToID]
 		if !fromOK || !toOK {
-			return nil, fmt.Errorf("%w: edge %s references unknown node", ErrConflict, e.ID)
+			return nil, fmt.Errorf("%w: edge %s references unknown node", ErrInvalidState, e.ID)
 		}
 		if from.Type != e.FromType || to.Type != e.ToType {
-			return nil, fmt.Errorf("%w: edge %s node type mismatch", ErrConflict, e.ID)
+			return nil, fmt.Errorf("%w: edge %s node type mismatch", ErrInvalidState, e.ID)
 		}
 		g.out[e.FromID] = append(g.out[e.FromID], e)
 		g.in[e.ToID] = append(g.in[e.ToID], e)

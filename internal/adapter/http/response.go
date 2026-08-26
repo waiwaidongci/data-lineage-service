@@ -25,11 +25,11 @@ func writeJSON(w http.ResponseWriter, status int, v any) {
 func writeError(w http.ResponseWriter, err error) {
 	status := http.StatusInternalServerError
 	code := "internal_error"
-	if err == domain.ErrInvalidInput {
+	if errors.Is(err, domain.ErrInvalidInput) {
 		status = http.StatusBadRequest
 		code = "invalid_input"
 	}
-	if err == domain.ErrNotFound {
+	if errors.Is(err, domain.ErrNotFound) {
 		status = http.StatusNotFound
 		code = "not_found"
 	}
@@ -37,13 +37,13 @@ func writeError(w http.ResponseWriter, err error) {
 		status = http.StatusConflict
 		code = "conflict"
 	}
-	if err == domain.ErrDepthExceeded {
+	if errors.Is(err, domain.ErrDepthExceeded) {
 		status = http.StatusBadRequest
 		code = "depth_exceeded"
 	}
-	if err == domain.ErrBatchFailed {
+	if errors.Is(err, domain.ErrBatchFailed) || errors.Is(err, domain.ErrInvalidState) {
 		status = http.StatusUnprocessableEntity
-		code = "batch_failed"
+		code = "unprocessable_entity"
 	}
 	w.Header().Set("Content-Type", "application/json")
 	w.WriteHeader(status)
