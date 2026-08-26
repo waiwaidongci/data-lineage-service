@@ -70,7 +70,7 @@ func (h *Handler) lineageQuality(w http.ResponseWriter, r *http.Request) {
 	v.IndexByID()
 	v.CountHealth()
 	v.GroupOrphans()
-	var byHealth map[string]int
+	byHealth := make(map[string]int, len(v.Datasets))
 	for _, d := range v.Datasets {
 		byHealth[d.Health]++
 	}

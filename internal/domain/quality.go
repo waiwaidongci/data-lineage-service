@@ -23,6 +23,9 @@ type DatasetQuality struct {
 
 // IndexByID builds a lookup keyed by dataset id.
 func (q *QualityReport) IndexByID() map[string]DatasetQuality {
+	if q.ByID == nil {
+		q.ByID = make(map[string]DatasetQuality, len(q.Datasets))
+	}
 	for i := range q.Datasets {
 		q.ByID[q.Datasets[i].DatasetID] = q.Datasets[i]
 	}
@@ -31,6 +34,9 @@ func (q *QualityReport) IndexByID() map[string]DatasetQuality {
 
 // CountHealth counts datasets by health label.
 func (q *QualityReport) CountHealth() map[string]int {
+	if q.HealthCounts == nil {
+		q.HealthCounts = make(map[string]int, len(q.Datasets))
+	}
 	for i := range q.Datasets {
 		q.HealthCounts[q.Datasets[i].Health]++
 	}
@@ -39,6 +45,9 @@ func (q *QualityReport) CountHealth() map[string]int {
 
 // GroupOrphans groups orphan datasets separately from connected ones.
 func (q *QualityReport) GroupOrphans() map[string][]DatasetQuality {
+	if q.OrphanGroups == nil {
+		q.OrphanGroups = make(map[string][]DatasetQuality)
+	}
 	for i := range q.Datasets {
 		if q.Datasets[i].Orphan {
 			q.OrphanGroups["orphan"] = append(q.OrphanGroups["orphan"], q.Datasets[i])
