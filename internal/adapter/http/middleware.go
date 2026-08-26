@@ -17,7 +17,7 @@ const requestIDKey contextKey = "lineage.request_id"
 
 var requestIDPrefixes = []string{"req", "job", "snap"}
 
-func RequestIDPrefixes() []string      { return requestIDPrefixes }
+func RequestIDPrefixes() []string { return append([]string{}, requestIDPrefixes...) }
 
 func RequestID(r *http.Request) string {
 	if x, ok := r.Context().Value(requestIDKey).(string); ok {
@@ -48,4 +48,4 @@ func Middleware(next http.Handler, log *slog.Logger, reg *metrics.Registry, ids 
 	})
 }
 
-func RequestIDPrefixesFirst(n int) []string { return requestIDPrefixes[:n] }
+func RequestIDPrefixesFirst(n int) []string { return append([]string{}, requestIDPrefixes[:n]...) }
