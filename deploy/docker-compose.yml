@@ -1,0 +1,10 @@
+services:
+  lineage-api:
+    build:
+      context: ..
+      dockerfile: deploy/Dockerfile
+    ports: ["8213:8213"]
+    environment:
+      LINEAGE_HTTP_ADDR: ":8213"
+      LINEAGE_LOG_LEVEL: INFO
+    restart: unless-stopped
